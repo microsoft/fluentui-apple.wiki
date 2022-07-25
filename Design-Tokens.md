@@ -36,11 +36,8 @@ public final class GlobalTokens {
         case primary
         case shade10
         case shade20
-        case shade30
         case tint10
         case tint20
-        case tint30
-        case tint40
     }
     lazy public var brandColors: TokenSet<BrandColorsTokens, ColorSet> = .init { token in
         switch token {
@@ -50,16 +47,10 @@ public final class GlobalTokens {
             return DynamicColor(light: ColorValue(0x106EBE), dark: ColorValue(0x1890F1))
         case .shade20:
             return DynamicColor(light: ColorValue(0x005A9E), dark: ColorValue(0x3AA0F3))
-        case .shade30:
-            return DynamicColor(light: ColorValue(0x004578), dark: ColorValue(0x6CB8F6))
         case .tint10:
             return DynamicColor(light: ColorValue(0x2B88D8), dark: ColorValue(0x0074D3))
         case .tint20:
             return DynamicColor(light: ColorValue(0xC7E0F4), dark: ColorValue(0x004F90))
-        case .tint30:
-            return DynamicColor(light: ColorValue(0xDEECF9), dark: ColorValue(0x002848))
-        case .tint40:
-            return DynamicColor(light: ColorValue(0xEFF6FC), dark: ColorValue(0x001526))
         }
     }
 
@@ -70,7 +61,6 @@ public final class GlobalTokens {
         case small
         case medium
         case large
-        case xLarge
         case circle
     }
     lazy public var borderRadius: TokenSet<BorderRadiusToken, CGFloat> = .init { token in
@@ -83,8 +73,6 @@ public final class GlobalTokens {
             return 4
         case .large:
             return 8
-        case .xLarge:
-            return 12
         case .circle:
             return 9999
         }
@@ -100,8 +88,8 @@ public final class GlobalTokens {
 These tokens can be read or modified by creating an instance of GlobalTokens and using publicly-accessible subscript notation for any given `TokenSet`:
 
 ```swift
-    let globalTokens = GlobalTokens()
-    globalTokens.brandColors[.primary] = ColorSet(light: 0xEFF6FC, dark: 0x001526)
+let globalTokens = GlobalTokens()
+globalTokens.brandColors[.primary] = ColorSet(light: 0xEFF6FC, dark: 0x001526)
 ```
 
 ## Alias Tokens
@@ -115,7 +103,6 @@ public final class AliasTokens {
     public enum ForegroundColorsTokens: CaseIterable {
         case neutral1
         case neutral2
-        case neutral3
     }
     lazy var foregroundColors: TokenSet<ForegroundColorsTokens, ColorSet> = .init { [weak self] token in
         guard let strongSelf = self else { preconditionFailure() }
@@ -130,11 +117,6 @@ public final class AliasTokens {
                                 lightHighContrast: strongSelf.globalTokens.neutralColors[.black],
                                 dark: strongSelf.globalTokens.neutralColors[.grey84],
                                 darkHighContrast: strongSelf.globalTokens.neutralColors[.white])
-        case .neutral3:
-            return DynamicColor (light: strongSelf.globalTokens.neutralColors[.grey38],
-                                lightHighContrast: strongSelf.globalTokens.neutralColors[.grey14],
-                                dark: strongSelf.globalTokens.neutralColors[.grey68],
-                                darkHighContrast: strongSelf.globalTokens.neutralColors[.grey84])
         }
     }
 
@@ -143,7 +125,6 @@ public final class AliasTokens {
     public enum BackgroundColorsTokens: CaseIterable {
         case neutral1
         case neutral2
-        case neutral3
     }
     public lazy var backgroundColors: TokenSet<BackgroundColorsTokens, ColorSet> = .init { [weak self] token in
         guard let strongSelf = self else { preconditionFailure() }
@@ -156,10 +137,6 @@ public final class AliasTokens {
             return DynamicColor(light: strongSelf.globalTokens.neutralColors[.grey98],
                                 dark: strongSelf.globalTokens.neutralColors[.grey4],
                                 darkElevated: strongSelf.globalTokens.neutralColors[.grey8])
-        case .neutral3:
-            return DynamicColor(light: strongSelf.globalTokens.neutralColors[.grey96],
-                                dark: strongSelf.globalTokens.neutralColors[.grey8],
-                                darkElevated: strongSelf.globalTokens.neutralColors[.grey12])
         }
     }
 
@@ -181,7 +158,7 @@ Reading and writing values works much the same way for Alias tokens as for Globa
 
 Control token sets are simply the collection of tokens used by a single control. These should utilize Alias tokens whenever possible, though it may be necessary to reference a global token in cases where no such alias exists.
 
-A default implementation of the component’s theme will exist alongside the component, providing clients the opportunity to subclass and provide custom values for these tokens. Custom Control tokens can be provided for any control either upon instantiation or after presentation via a public state property.
+A default implementation of the component’s theme will exist alongside the component, providing clients the opportunity to subclass and provide custom values for these tokens. Custom Control tokens can be provided for any control either upon instantiation or after presentation via a public property.
 
 ```swift
 open class CardNudgeTokens: ControlTokens {
@@ -189,10 +166,22 @@ open class CardNudgeTokens: ControlTokens {
         return globalTokens.brandColors[.shade20]
     }
 
-    open var accentIconSize: Int {
+    open var accentIconSize: CGFloat {
         return globalTokens.iconSize[.xxSmall]
     }
 }
+```
+
+To customize this component, consumers can create a subclass of the token class in their own code, overriding properties as needed, and provide an instance of this subclass in the control's `overrideTokens` property.
+
+```swift
+class CustomTokens: CardNudgeTokens {
+    override var accentIconSize: CGFloat {
+        return 27
+    }
+}
+
+self.cardNudge.state.overrideTokens = CustomTokens()
 ```
 
 ## Sub-Control tokens
