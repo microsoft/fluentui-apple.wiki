@@ -1,5 +1,7 @@
 # Overview
 
+This document covers the basics of our design token system and how it is implemented internally. For details of how to customize tokens in your component or app, see [Overriding Tokens](https://github.com/microsoft/fluentui-apple/wiki/Overriding-Tokens).
+
 ## Tokens
 
 Design tokens come in three tiers.
@@ -9,17 +11,7 @@ Design tokens come in three tiers.
   * Example: `neutral background 2 = gray 98 @ light, gray 36 @ dark`
 * Control tokens define how a given control draws itself using alias tokens. This is most likely to be defined in a platform-specific manner.
   * Example: `button background = neutral background 2`
-Our Swift representation of tokens will reflect his hierarchy, with a unidirectional dependency hierarchy. Controls should only depend on Control tokens, without ever directly referring to an alias or global token.
-
-## Theme customization
-
-Our clients will need to customize these components in two different levels.
-
-The first and simplest level is brand coloring. These apps all use identically-themed controls, with app-appropriate brand coloring replacing our standard blue. This will be provided by a simple color customization API, as described below.
-
-The second, more interesting (and more challenging) level, is a richer themeing support required by some partners. These apps will require near-total customization of components, from colors to fonts to corner radiuses.
-
-To enable this, the aforementioned Control Token classes will be fully customizable, with every property being individually replaceable. See below for more details.
+  Our Swift representation of tokens will reflect his hierarchy, with a unidirectional dependency hierarchy. Controls should only depend on Control tokens, without ever directly referring to an alias or global token.
 
 # APIs
 
@@ -85,12 +77,7 @@ public final class GlobalTokens {
 }
 ```
 
-These tokens can be read or modified by creating an instance of GlobalTokens and using publicly-accessible subscript notation for any given `TokenSet`:
-
-```swift
-let globalTokens = GlobalTokens()
-globalTokens.brandColors[.primary] = ColorSet(light: 0xEFF6FC, dark: 0x001526)
-```
+These tokens can be read or modified by creating an instance of GlobalTokens and using publicly-accessible subscript notation for any given `TokenSet`.
 
 ## Alias Tokens
 
@@ -172,18 +159,6 @@ open class CardNudgeTokens: ControlTokens {
 }
 ```
 
-To customize this component, consumers can create a subclass of the token class in their own code, overriding properties as needed, and provide an instance of this subclass in the control's `overrideTokens` property.
-
-```swift
-class CustomTokens: CardNudgeTokens {
-    override var accentIconSize: CGFloat {
-        return 27
-    }
-}
-
-self.cardNudge.state.overrideTokens = CustomTokens()
-```
-
 ## Sub-Control tokens
 Tokens for controls contained within another control should be defined in the hosting control’s tokens as optional, then passed down as a custom subclass of the contained control’s tokens to the contained control through override tokens.
 
@@ -231,6 +206,8 @@ The FluentTheme instance can then be attached to a rendering context such as a S
 From here, our controls will fetch the appropriate FluentTheme from their current context and use its tokens to render. If no relevant tokens can be found, then we will fall back to the FluentUI default values.
 
 Note that all approaches described in the following sections are fully interoperable. In fact, if your app mixes SwiftUI and UIKit, you’ll almost certainly need to implement both solutions. Feel free to provide the same custom theme implementation in both cases to conserve memory.
+
+For more details, see [Overriding Tokens](https://github.com/microsoft/fluentui-apple/wiki/Overriding-Tokens).
 
 ## SwiftUI
 
