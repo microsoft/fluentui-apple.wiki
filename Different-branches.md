@@ -10,9 +10,6 @@ There are several branches maintain in this repo. Here is a quick overview how i
 * No active development is done in these branches; these are purely bug and security fixes.		
 * In particular, main_0.1 supports back to iOS 11, and main_0.2 supports back to iOS 13. 
 
-# fluent2-token
+# fluent2-tokens
 * Actively working branch from the fluent maintainers to build Fluent 2 design controls.
 * New controls, as well as newly-converted SwiftUI controls, are built here and then individually cherry-picked to main for release.
-
-# fluent2-colors
-* Actively working branch from the fluent maintainers to integrate Fluent 2 colors to all the existing controls.
