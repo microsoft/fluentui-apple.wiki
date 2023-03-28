@@ -22,128 +22,141 @@ Let’s start with the basic definition of our global tokens. Below is a sample 
 ```swift
 public final class GlobalTokens {
 
-    // MARK: - BrandColors
+    // MARK: - NeutralColor
 
-    public enum BrandColorsTokens: CaseIterable {
-        case primary
-        case shade10
-        case shade20
-        case tint10
-        case tint20
+    @objc(MSFGlobalTokensNeutralColor)
+    public enum NeutralColorToken: Int, TokenSetKey {
+        case black
+        case grey2
+        case grey4
+        case grey6
+        // ...
+        case grey94
+        case grey96
+        case grey98
+        case white
     }
-    lazy public var brandColors: TokenSet<BrandColorsTokens, ColorSet> = .init { token in
+    @objc(colorForNeutralColorToken:)
+    public static func neutralColor(_ token: NeutralColorToken) -> UIColor {
         switch token {
-        case .primary:
-            return DynamicColor(light: ColorValue(0x0078D4), dark: ColorValue(0x0086F0))
-        case .shade10:
-            return DynamicColor(light: ColorValue(0x106EBE), dark: ColorValue(0x1890F1))
-        case .shade20:
-            return DynamicColor(light: ColorValue(0x005A9E), dark: ColorValue(0x3AA0F3))
-        case .tint10:
-            return DynamicColor(light: ColorValue(0x2B88D8), dark: ColorValue(0x0074D3))
-        case .tint20:
-            return DynamicColor(light: ColorValue(0xC7E0F4), dark: ColorValue(0x004F90))
+        case .black:
+            return UIColor(hexValue: 0x000000)
+        case .grey2:
+            return UIColor(hexValue: 0x050505)
+        case .grey4:
+            return UIColor(hexValue: 0x0A0A0A)
+        case .grey6:
+            return UIColor(hexValue: 0x0F0F0F)
+        // ...
+        case .grey94:
+            return UIColor(hexValue: 0xF0F0F0)
+        case .grey96:
+            return UIColor(hexValue: 0xF5F5F5)
+        case .grey98:
+            return UIColor(hexValue: 0xFAFAFA)
+        case .white:
+            return UIColor(hexValue: 0xFFFFFF)
         }
     }
 
     // MARK: - BorderRadius
 
-    public enum BorderRadiusToken: CaseIterable {
-        case none
-        case small
-        case medium
-        case large
-        case circle
+    @objc(MSFGlobalTokensCornerRadius)
+    public enum CornerRadiusToken: TokenSetKey {
+        case radiusNone
+        case radius20
+        case radius40
+        case radius60
+        case radius80
+        case radius120
+        case radiusCircular
     }
-    lazy public var borderRadius: TokenSet<BorderRadiusToken, CGFloat> = .init { token in
+    @objc(cornerForToken:)
+    public static func corner(_ token: CornerRadiusToken) -> CGFloat {
         switch token {
-        case .none:
+        case .radiusNone:
             return 0
-        case .small:
+        case .radius20:
             return 2
-        case .medium:
+        case .radius40:
             return 4
-        case .large:
+        case .radius60:
+            return 6
+        case .radius80:
             return 8
-        case .circle:
+        case .radius120:
+            return 12
+        case .radiusCircular:
             return 9999
         }
     }
-
-    // MARK: Initialization
-
-    public init() {}
-    static let shared = GlobalTokens()
 }
 ```
 
-These tokens can be read or modified by creating an instance of GlobalTokens and using publicly-accessible subscript notation for any given `TokenSet`.
+These read-only tokens can be accessed via both Swift and Objective-C using the provided static lookup functions.
 
 ## Alias Tokens
 
 Alias tokens are similar to global tokens, with one large change: they should reference global tokens whenever possible. Their goal is to provide semantic meaning for the raw values defined in the global system.
 
+These values are stored on a category of `FluentTheme` so they can be easily accessed from any theme object.
+
 ```swift
-public final class AliasTokens {
-    // MARK: ForegroundColors
+public extension FluentTheme {
+    @objc(MSFColorToken)
+    enum ColorToken: Int, TokenSetKey {
+        // Neutral colors - Background
+        case background1
+        case background1Pressed
+        case background1Selected
+        case background2
+        case background2Pressed
+        case background2Selected
 
-    public enum ForegroundColorsTokens: CaseIterable {
-        case neutral1
-        case neutral2
+        // ...
     }
-    lazy var foregroundColors: TokenSet<ForegroundColorsTokens, ColorSet> = .init { [weak self] token in
-        guard let strongSelf = self else { preconditionFailure() }
+
+    /// Returns the color value for the given token.
+    ///
+    /// - Parameter token: The `ColorsTokens` value to be retrieved.
+    /// - Returns: A `UIColor` for the given token.
+    @objc(colorForToken:)
+    func color(_ token: ColorToken) -> UIColor {
         switch token {
-        case .neutral1:
-            return DynamicColor(light: strongSelf.globalTokens.neutralColors[.grey14],
-                                lightHighContrast: strongSelf.globalTokens.neutralColors[.black],
-                                dark: strongSelf.globalTokens.neutralColors[.white],
-                                darkHighContrast: strongSelf.globalTokens.neutralColors[.white])
-        case .neutral2:
-            return DynamicColor(light: strongSelf.globalTokens.neutralColors[.grey26],
-                                lightHighContrast: strongSelf.globalTokens.neutralColors[.black],
-                                dark: strongSelf.globalTokens.neutralColors[.grey84],
-                                darkHighContrast: strongSelf.globalTokens.neutralColors[.white])
+        case .background1:
+            return UIColor(light: GlobalTokens.neutralColor(.white),
+                           dark: GlobalTokens.neutralColor(.black),
+                           darkElevated: GlobalTokens.neutralColor(.grey4))
+        case .background1Pressed:
+            return UIColor(light: GlobalTokens.neutralColor(.grey88),
+                           dark: GlobalTokens.neutralColor(.grey18),
+                           darkElevated: GlobalTokens.neutralColor(.grey18))
+        case .background1Selected:
+            return UIColor(light: GlobalTokens.neutralColor(.grey92),
+                           dark: GlobalTokens.neutralColor(.grey14),
+                           darkElevated: GlobalTokens.neutralColor(.grey14))
+        case .background2:
+            return UIColor(light: GlobalTokens.neutralColor(.white),
+                           dark: GlobalTokens.neutralColor(.grey12),
+                           darkElevated: GlobalTokens.neutralColor(.grey16))
+        case .background2Pressed:
+            return UIColor(light: GlobalTokens.neutralColor(.grey88),
+                           dark: GlobalTokens.neutralColor(.grey30),
+                           darkElevated: GlobalTokens.neutralColor(.grey30))
+        case .background2Selected:
+            return UIColor(light: GlobalTokens.neutralColor(.grey92),
+                           dark: GlobalTokens.neutralColor(.grey26),
+                           darkElevated: GlobalTokens.neutralColor(.grey26))
+
+        // ...
         }
     }
-
-    // MARK: BackgroundColors
-
-    public enum BackgroundColorsTokens: CaseIterable {
-        case neutral1
-        case neutral2
-    }
-    public lazy var backgroundColors: TokenSet<BackgroundColorsTokens, ColorSet> = .init { [weak self] token in
-        guard let strongSelf = self else { preconditionFailure() }
-        switch token {
-        case .neutral1:
-            return DynamicColor(light: strongSelf.globalTokens.neutralColors[.white],
-                                dark: strongSelf.globalTokens.neutralColors[.black],
-                                darkElevated: strongSelf.globalTokens.neutralColors[.grey4])
-        case .neutral2:
-            return DynamicColor(light: strongSelf.globalTokens.neutralColors[.grey98],
-                                dark: strongSelf.globalTokens.neutralColors[.grey4],
-                                darkElevated: strongSelf.globalTokens.neutralColors[.grey8])
-        }
-    }
-
-    // MARK: Initialization
-
-    public init(globalTokens: GlobalTokens? = nil) {
-        if let globalTokens = globalTokens {
-            self.globalTokens = globalTokens
-        }
-    }
-
-    lazy var globalTokens: GlobalTokens = FluentTheme.shared.globalTokens
 }
 ```
 
-Reading and writing values works much the same way for Alias tokens as for Globals.
-
 ## Control tokens
 
-Control token sets are simply the collection of tokens used by a single control. These should utilize Alias tokens whenever possible, though it may be necessary to reference a global token in cases where no such alias exists.
+Control token sets are simply the collection of tokens used by a single control. These should utilize alias tokens whenever possible, though it may be necessary to reference a global token in cases where no such alias exists.
 
 A default implementation of the component’s theme will exist alongside the component, providing clients the opportunity to subclass and provide custom values for these tokens. Custom Control tokens can be provided for any control either upon instantiation or after presentation via a public property.
 
@@ -184,28 +197,7 @@ As an app, the first step towards providing a custom Fluent UI appearance for yo
 
 However, there is another way to set properties “globally”: `FluentTheme`.
 
-`FluentTheme` represent a way to group together a custom set of tokens—global, alias, and control—and apply them holistically to a specific view hierarchy, window, or even the entire app.
-
-For example, let’s say an app wants to remove all corner radii from Fluent. They can do so by overriding all BorderRadius properties on `GlobalTokens` like so:
-
-```swift
-let globalTokens = GlobalTokens()
-GlobalTokens.BorderRadiusToken.allCases.forEach { token in
-    globalTokens.borderRadius[token] = 0
-}
-```
-
-Next, this custom instance of GlobalTokens can be used to initialize a FluentTheme:
-
-```swift
-let fluentTheme = FluentTheme(globalTokens: globalTokens)
-```
-
-The FluentTheme instance can then be attached to a rendering context such as a SwiftUI View or a UIWindow (see below for more details).
-
-From here, our controls will fetch the appropriate FluentTheme from their current context and use its tokens to render. If no relevant tokens can be found, then we will fall back to the FluentUI default values.
-
-Note that all approaches described in the following sections are fully interoperable. In fact, if your app mixes SwiftUI and UIKit, you’ll almost certainly need to implement both solutions. Feel free to provide the same custom theme implementation in both cases to conserve memory.
+`FluentTheme` represent a way to group together a custom set of tokens—global, alias, and control—and apply them holistically to a specific view hierarchy or window.
 
 For more details, see [Overriding Tokens](https://github.com/microsoft/fluentui-apple/wiki/Overriding-Tokens).
 
@@ -226,7 +218,7 @@ public var body: some View {
 
 ## UIKit
 
-Custom themes can be set via a public extension on `UIWindow`. Simply set the `fluentTheme` property on the window you wish to host your components in, and once again we’ll take care of the rest.
+Custom themes can be set via a public extension on `UIView`. Simply set the `fluentTheme` property on the view or window you wish to host your components in, and once again we’ll take care of the rest.
 
 See below for a rough idea of how it’s implemented internally:
 
@@ -235,7 +227,7 @@ protocol FluentThemeable {
     var fluentTheme: FluentTheme? { get set }
 }
  
-extension UIWindow: FluentThemeable {
+extension UIView: FluentThemeable {
     private struct Keys {
         static var fluentTheme: String = "fluentTheme_key"
     }
