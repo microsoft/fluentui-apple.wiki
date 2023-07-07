@@ -216,6 +216,8 @@ public var body: some View {
 }
 ```
 
+If you'd like to use tokens from the `FluentTheme` in the environment for your own controls, you can retrieve the `FluentTheme` from the environment via [EnvironmentValues](https://developer.apple.com/documentation/swiftui/environmentvalues) by adding `@Environment(\.fluentTheme) var fluentTheme: FluentTheme` to your view.
+
 ## UIKit
 
 Custom themes can be set via a public extension on `UIView`. Simply set the `fluentTheme` property on the view or window you wish to host your components in, and once again we’ll take care of the rest.
