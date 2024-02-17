@@ -201,4 +201,4 @@ However, there is another way to set properties more globally: `FluentTheme`.
 
 `FluentUI` also supports applying both at once, so you can have a standard custom theme for your application, with one or more additional custom themes for specific windows or views.
 
-For more details, see [Overriding Tokens](https://github.com/microsoft/fluentui-apple/wiki/Overriding-Tokens).
+For more details, see [Applying a Custom FluentTheme](https://github.com/microsoft/fluentui-apple/wiki/Overriding-Tokens#applying-a-custom-fluenttheme).
