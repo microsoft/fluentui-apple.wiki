@@ -193,17 +193,36 @@ private class CustomDividerTokens: DividerTokens {
 
 # FluentTheme
 
-As an app, the first step towards providing a custom Fluent UI appearance for your app is to subclass the specific Control theme object(s) that you wish to override. Want to change button corner radii? Subclass ButtonTokens and provide an alternate value. Once your custom tokens are available, they can be directly set on a control instance via a public property.
+As an app, the first step towards providing a custom Fluent UI appearance for your app is to provide custom tokens for the control that you wish to override. Want to change button corner radii? Set custom values into your button instances' `tokenSet` property.
 
-However, there is another way to set properties “globally”: `FluentTheme`.
+However, there is another way to set properties more globally: `FluentTheme`.
 
-`FluentTheme` represent a way to group together a custom set of tokens—global, alias, and control—and apply them holistically to a specific view hierarchy or window.
+`FluentTheme` represent a way to group together a custom set of alias and control tokens. Custom themes can be applied in one of two ways: globally, which applies to the entire application, or on a specific branch of the view hierarchy, including the root view or parent `UIWindow`.
+
+`FluentUI` also supports applying both at once, so you can have a standard custom theme for your application, with one or more additional custom themes for specific windows or views.
 
 For more details, see [Overriding Tokens](https://github.com/microsoft/fluentui-apple/wiki/Overriding-Tokens).
 
-## SwiftUI
+## Global Theme
 
-Our framework provides a simple `ViewModifier` called `fluentTheme(_:)` which takes a `FluentTheme` instance as its only argument. Simply add this view modifier to the highest point in your view hierarchy in which you’d like the custom theme to apply, and we’ll take care of the rest.
+The `FluentUI` library exposes a writeable static property, `FluentTheme.shared`.
+
+This static `FluentTheme` instance will normally return the default token values associated with Fluent. However, it is also available for overriding in cases where a single custom theme is desired for the app linking this library.
+
+```swift
+let customTheme: FluentTheme = // a FluentTheme instance initialized with custom values
+FluentTheme.shared = customTheme
+```
+
+Note that any custom themes set on a `UIView` hierarchy or via a SwiftUI view modifier will take precedence over this value. This value provides the fallback theme for cases where those overrides are not provided. See below for more information about per-view overriding.
+
+## View-Specific Theme
+
+In addition to, or instead of, global themes, a custom theme can be applied to a specific `UIView` or SwiftUI `View` hierarchy, as detailed below.
+
+### SwiftUI
+
+Our framework provides a simple `ViewModifier` called `fluentTheme(_:)` which takes a `FluentTheme` instance as its only argument. Simply add this view modifier to the highest point in your view hierarchy in which you’d like the custom theme to apply, and the theme will be detected and applied by any Fluent component in its subview hierarchy.
 
 ```swift
 public var body: some View {
@@ -218,31 +237,12 @@ public var body: some View {
 
 If you'd like to use tokens from the `FluentTheme` in the environment for your own controls, you can retrieve the `FluentTheme` from the environment via [EnvironmentValues](https://developer.apple.com/documentation/swiftui/environmentvalues) by adding `@Environment(\.fluentTheme) var fluentTheme: FluentTheme` to your view.
 
-## UIKit
+### UIKit
 
-Custom themes can be set via a public extension on `UIView`. Simply set the `fluentTheme` property on the view or window you wish to host your components in, and once again we’ll take care of the rest.
-
-See below for a rough idea of how it’s implemented internally:
+When importing `FluentUI`, a new public property on `UIView` will be available: `fluentTheme`. Simply set a customized instance of `FluentTheme` on the `fluentTheme` property on the view or window you wish to host your components in, and all views in its subview hierarchy will be styled with this theme.
 
 ```swift
-protocol FluentThemeable {
-    var fluentTheme: FluentTheme? { get set }
-}
- 
-extension UIView: FluentThemeable {
-    private struct Keys {
-        static var fluentTheme: String = "fluentTheme_key"
-    }
-
-    /// The custom `FluentTheme` to apply to this window.
-    public var fluentTheme: FluentTheme? {
-        get {
-            return objc_getAssociatedObject(self, &Keys.fluentTheme) as? FluentTheme
-        }
-        set {
-            objc_setAssociatedObject(self, &Keys.fluentTheme, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            NotificationCenter.default.post(name: .didChangeTheme, object: nil)
-        }
-    }
-}
+let customTheme: FluentTheme = // a FluentTheme instance initialized with custom values
+let view = // ... any UIView or UIWindow in your app
+view.fluentTheme = customTheme
 ```
