@@ -37,16 +37,16 @@ To customize an individual component, consumers can directly modify values in th
 ```swift
 import FluentUI
 
-self.cardNudge.tokenSet[.cornerRadius] = 8.0
-self.cardNudge.tokenSet[.outlineColor] = GlobalTokens.neutralColor(.grey12)
+self.cardNudge.tokenSet[.cornerRadius] = .float { 8.0 }
+self.cardNudge.tokenSet[.outlineColor] = .color { GlobalTokens.neutralColor(.grey12) }
 ```
 
 This same custom token override can be registered to apply to all components of this type theme-wide:
 
 ```swift
 view.fluentTheme.register(tokenSetType: CardNudgeTokenSet.self, tokenSet: [
-    .cornerRadius: 8.0,
-    .outlineColor: GlobalTokens.neutralColor(.grey12)
+    .cornerRadius: .float { 8.0 },
+    .outlineColor: .color { GlobalTokens.neutralColor(.grey12) }
 ])
 ```
 
