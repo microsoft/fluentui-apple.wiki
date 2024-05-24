@@ -25,8 +25,8 @@ Let’s start with the basic definition of our global tokens. Below is a sample 
 import SwiftUI
 import FluentUI
 
-let darkGrey = GlobalTokens.neutralColor(.grey94)      // Color, #F0F0F0
-let smallCornerRadius = GlobalTokens.corner(.radius20) // CGFloat, 2.0
+let darkGrey = GlobalTokens.neutralSwiftUIColor(.grey94) // Color, #F0F0F0
+let smallCornerRadius = GlobalTokens.corner(.radius20)   // CGFloat, 2.0
 ```
 
 These read-only tokens can be accessed via both Swift and Objective-C using the provided static lookup functions in `GlobalTokens.swift`. However, because these values are completely unaware of their rendering context, you will usually build UI using Alias Tokens.
@@ -45,8 +45,8 @@ struct MyView: View {
     @Environment(.\fluentTheme) var fluentTheme: FluentTheme
 
     var body: some View {
-        let backgroundColor = fluentTheme.color(.background1)
-        let foregroundColor = fluentTheme.color(.brandForeground1)
+        let backgroundColor = fluentTheme.swiftUIColor(.background1)
+        let foregroundColor = fluentTheme.swiftUIColor(.brandForeground1)
         let cornerRadius = GlobalTokens.corner(.radius20)
 
         // Create some view with these values
